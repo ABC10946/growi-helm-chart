@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose -f docker-compose.yml convert
+    kompose.version: 1.34.0 (cbf2835db)
+  labels:
+    app: {{ .Chart.Name }}
+  name: {{ .Release.Name }}-growi
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose -f docker-compose.yml convert
+        kompose.version: 1.34.0 (cbf2835db)
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      containers:
+        - args:
+            - npm run migrate && node -r dotenv-flow/config --expose_gc dist/server/app.js
+          command:
+            - /docker-entrypoint.sh
+          env:
+            - name: BULK_EXPORT_PDF_CONVERTER_URI
+              value: http://pdf-converter:3010
+            - name: ELASTICSEARCH_URI
+              value: "http://elasticsearch:9200"
+            - name: MONGO_URI
+              value: "mongodb://mongo:27017/growi"
+            - name: PASSWORD_SEED
+              value: changeme
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          name: growi
+          ports:
+            - containerPort: 3000
+              protocol: TCP
+          resources:
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+          volumeMounts:
+            - mountPath: /data
+              name: growi-data
+            - mountPath: /tmp/page-bulk-export
+              name: page-bulk-export-tmp
+      restartPolicy: Always
+      volumes:
+        - name: growi-data
+          persistentVolumeClaim:
+            claimName: growi-data
+        - name: page-bulk-export-tmp
+          persistentVolumeClaim:
+            claimName: page-bulk-export-tmp

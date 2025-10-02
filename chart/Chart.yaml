@@ -1,0 +1,21 @@
+apiVersion: v2
+name: growi
+version: 0.1.0
+description: A Helm chart for deploying GROWI
+
+type: application
+
+keywords:
+  - growi
+  - wiki
+  - collaboration
+
+home: https://growi.org
+
+# dependencies:
+#   - name: mongodb
+#     version: "10.*"
+#     repository: https://charts.bitnami.com/bitnami
+#   - name: elasticsearch
+#     version: "7.*"
+#     repository: https://helm.elastic.co
